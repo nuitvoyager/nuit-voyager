@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { PhoneGalaxy, pic, usePageLock, usePhone } from './phone'
 import bgImage from './imports/___.jpg'
 import loopAnim from './imports/_K__.gif'
 import sig1Anim from './imports/signature_20260810_171103-1.gif'
@@ -99,7 +100,7 @@ import still8 from './imports/_____20260724103443_67_2.jpg'
 
 type ProjectType = 'image' | 'youtube' | 'spotify'
 
-interface Project {
+export interface Project {
   id: string
   title: string
   chineseTitle?: string
@@ -115,7 +116,7 @@ interface Project {
   imagePages?: string[]
 }
 
-interface GalaxyData {
+export interface GalaxyData {
   id: string
   discipline: string
   accent: string
@@ -532,12 +533,22 @@ function GalaxyCluster({ galaxy, onClick, onFilmClick }: { galaxy: GalaxyData; o
   )
 }
 
+// The two centre drawings of each galaxy, for the phone layout.
+const CENTER_DRAWINGS: Record<string, [string, string]> = {
+  film: [filmD1, filmD2],
+  illustration: [illusP1, illusP2],
+  comics: [comicC1, comicC2],
+  photography: [photoS1, photoS2],
+  novel: [novelW1, novelW2],
+}
+
 function ProjectCard({ project, accent, glow, onClick }: { project: Project; accent: string; glow: string; onClick: () => void }) {
+  const phone = usePhone()
   const [hovered, setHovered] = useState(false)
   return (
     <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ cursor: 'pointer', overflow: 'hidden', border: `1px solid ${accent}20`, backgroundColor: '#050714', transform: hovered ? 'translateY(-5px)' : 'translateY(0)', boxShadow: hovered ? `0 14px 42px ${glow}` : `0 0 0 0 ${glow}`, transition: 'transform 0.24s ease, box-shadow 0.24s ease' }}>
       <div style={{ position: 'relative', aspectRatio: '4/3', backgroundColor: '#0d0a2e' }}>
-        <img src={project.thumbnail} alt={project.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: hovered ? 1 : 0.82, transition: 'opacity 0.24s ease' }} />
+        <img src={pic(project.thumbnail, 'thumb', phone)} loading={phone ? 'lazy' : undefined} alt={project.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: hovered ? 1 : 0.82, transition: 'opacity 0.24s ease' }} />
         {project.type !== 'image' && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: hovered ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.5)', transition: 'background 0.24s ease' }}>
             <div style={{ width: '52px', height: '52px', borderRadius: '50%', border: '2px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)', transform: hovered ? 'scale(1.1)' : 'scale(1)', transition: 'transform 0.2s ease' }}>
@@ -567,16 +578,16 @@ function ProjectCard({ project, accent, glow, onClick }: { project: Project; acc
 
 function ExpandedGalaxy({ galaxy, onClose, onProjectClick }: { galaxy: GalaxyData; onClose: () => void; onProjectClick: (p: Project) => void }) {
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(2,3,10,0.88)', backdropFilter: 'blur(26px)', WebkitBackdropFilter: 'blur(26px)' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: '940px', width: '90vw', maxHeight: '84vh', overflowY: 'auto', padding: 'clamp(1.5rem,4vw,3rem)', background: 'rgba(7,5,28,0.97)', border: `1px solid ${galaxy.accent}24`, boxShadow: `0 0 80px ${galaxy.glow}, 0 0 160px ${galaxy.glow}`, scrollbarWidth: 'thin' as const, scrollbarColor: `${galaxy.accent}44 transparent` }}>
+    <div className="nv-grid-overlay" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(2,3,10,0.88)', backdropFilter: 'blur(26px)', WebkitBackdropFilter: 'blur(26px)' }}>
+      <div className="nv-grid-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '940px', width: '90vw', maxHeight: '84vh', overflowY: 'auto', padding: 'clamp(1.5rem,4vw,3rem)', background: 'rgba(7,5,28,0.97)', border: `1px solid ${galaxy.accent}24`, boxShadow: `0 0 80px ${galaxy.glow}, 0 0 160px ${galaxy.glow}`, scrollbarWidth: 'thin' as const, scrollbarColor: `${galaxy.accent}44 transparent` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2.5rem', paddingBottom: '1.5rem', borderBottom: `1px solid ${galaxy.accent}16` }}>
           <div>
             <div style={{ fontFamily: "'Orbitron', monospace", fontSize: '0.52rem', letterSpacing: '0.38em', color: galaxy.accent, opacity: 0.6, marginBottom: '0.65rem', textTransform: 'uppercase' }}>Creative Discipline</div>
             <h2 style={{ fontFamily: "'Orbitron', monospace", fontSize: 'clamp(1.6rem,4vw,2.8rem)', fontWeight: 700, color: 'white', letterSpacing: '0.1em', margin: 0, textShadow: `0 0 28px ${galaxy.accent}80` }}>{galaxy.discipline}</h2>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: `1px solid ${galaxy.accent}44`, color: galaxy.accent, fontFamily: "'Orbitron', monospace", fontSize: '0.52rem', letterSpacing: '0.22em', padding: '0.6rem 1.2rem', cursor: 'pointer', textTransform: 'uppercase', opacity: 0.8, transition: 'opacity 0.18s', flexShrink: 0, marginLeft: '1.5rem' }} onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1' }} onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.8' }}>✕ Close</button>
+          <button className="nv-grid-close" onClick={onClose} style={{ background: 'none', border: `1px solid ${galaxy.accent}44`, color: galaxy.accent, fontFamily: "'Orbitron', monospace", fontSize: '0.52rem', letterSpacing: '0.22em', padding: '0.6rem 1.2rem', cursor: 'pointer', textTransform: 'uppercase', opacity: 0.8, transition: 'opacity 0.18s', flexShrink: 0, marginLeft: '1.5rem' }} onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1' }} onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.8' }}>✕ Close</button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.25rem' }}>
+        <div className="nv-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.25rem' }}>
           {galaxy.projects.map((project) => (
             <ProjectCard key={project.id} project={project} accent={galaxy.accent} glow={galaxy.glow} onClick={() => onProjectClick(project)} />
           ))}
@@ -587,13 +598,14 @@ function ExpandedGalaxy({ galaxy, onClose, onProjectClick }: { galaxy: GalaxyDat
 }
 
 function Lightbox({ project, onClose }: { project: Project; onClose: () => void }) {
+  const phone = usePhone()
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.96)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', padding: '2rem' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: '90vw' }}>
-        <img src={project.thumbnail.replace('w=400&h=280', 'w=1600&h=1000')} alt={project.title} style={{ maxWidth: '88vw', maxHeight: '74vh', objectFit: 'contain', display: 'block' }} />
+        <img src={pic(project.thumbnail.replace('w=400&h=280', 'w=1600&h=1000'), 'large', phone)} alt={project.title} style={{ maxWidth: '88vw', maxHeight: '74vh', objectFit: 'contain', display: 'block' }} />
         <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <p style={{ fontFamily: "'Rajdhani', sans-serif", color: 'rgba(255,255,255,0.72)', fontSize: '1rem', letterSpacing: '0.04em', margin: 0 }}>{project.title}</p>
-          <button onClick={onClose} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.22)', color: 'rgba(255,255,255,0.45)', fontFamily: "'Orbitron', monospace", fontSize: '0.48rem', letterSpacing: '0.2em', padding: '0.48rem 0.95rem', cursor: 'pointer', textTransform: 'uppercase', marginLeft: '2rem', transition: 'color 0.18s, border-color 0.18s' }} onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.5)' }} onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.45)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.22)' }}>Close</button>
+          <button className="nv-lightbox-close" onClick={onClose} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.22)', color: 'rgba(255,255,255,0.45)', fontFamily: "'Orbitron', monospace", fontSize: '0.48rem', letterSpacing: '0.2em', padding: '0.48rem 0.95rem', cursor: 'pointer', textTransform: 'uppercase', marginLeft: '2rem', transition: 'color 0.18s, border-color 0.18s' }} onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.5)' }} onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.45)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.22)' }}>Close</button>
         </div>
       </div>
     </div>
@@ -602,6 +614,7 @@ function Lightbox({ project, onClose }: { project: Project; onClose: () => void 
 
 function GalaxySection({ galaxy, onClick, onFilmClick }: { galaxy: GalaxyData; onClick: () => void; onFilmClick?: (p: Project) => void }) {
   const ref = useRef<HTMLDivElement>(null)
+  const phone = usePhone()
   const [popped, setPopped] = useState(false)
   const [sectionOpacity, setSectionOpacity] = useState(0)
 
@@ -624,10 +637,14 @@ function GalaxySection({ galaxy, onClick, onFilmClick }: { galaxy: GalaxyData; o
   }, [popped])
 
   return (
-    <div ref={ref} style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6vh 4vw', position: 'relative', boxSizing: 'border-box', opacity: sectionOpacity, transition: 'opacity 0.15s ease-out' }}>
-      <div style={{ position: 'absolute', width: '1100px', height: '1100px', borderRadius: '50%', background: `radial-gradient(circle, ${galaxy.glow}, transparent 70%)`, filter: 'blur(90px)', pointerEvents: 'none', opacity: popped ? 1 : 0, transition: 'opacity 1s ease-out' }} />
+    <div ref={ref} className="nv-section" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6vh 4vw', position: 'relative', boxSizing: 'border-box', opacity: sectionOpacity, transition: 'opacity 0.15s ease-out' }}>
+      <div className="nv-section-glow" style={{ position: 'absolute', width: '1100px', height: '1100px', borderRadius: '50%', background: `radial-gradient(circle, ${galaxy.glow}, transparent 70%)`, filter: 'blur(90px)', pointerEvents: 'none', opacity: popped ? 1 : 0, transition: 'opacity 1s ease-out' }} />
       <div style={{ transform: popped ? 'scale(1)' : 'scale(0.35)', opacity: popped ? 1 : 0, transition: 'transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease-out', overflow: 'visible' }}>
-        <GalaxyCluster galaxy={galaxy} onClick={onClick} onFilmClick={onFilmClick} />
+        {phone ? (
+          <PhoneGalaxy galaxy={galaxy} phone={phone} center={CENTER_DRAWINGS[galaxy.id]} active={sectionOpacity > 0.7} onOpenAll={onClick} onProject={onFilmClick} />
+        ) : (
+          <GalaxyCluster galaxy={galaxy} onClick={onClick} onFilmClick={onFilmClick} />
+        )}
       </div>
     </div>
   )
@@ -659,7 +676,7 @@ function Footer() {
         <a href="mailto:sparkllen007@gmail.com" style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '1.2rem', fontWeight: 600, color: '#e8d8ff', letterSpacing: '0.08em', textDecoration: 'none', textShadow: '0 0 18px rgba(167,139,250,0.45)', transition: 'color 0.2s, text-shadow 0.2s' }} onMouseEnter={e => { (e.target as HTMLElement).style.color = '#fff'; (e.target as HTMLElement).style.textShadow = '0 0 24px rgba(167,139,250,0.9)' }} onMouseLeave={e => { (e.target as HTMLElement).style.color = '#e8d8ff'; (e.target as HTMLElement).style.textShadow = '0 0 18px rgba(167,139,250,0.45)' }}>
           sparkllen007@gmail.com
         </a>
-        <div style={{ display: 'flex', gap: '2.5rem', marginTop: '0.6rem' }}>
+        <div className="nv-footer-links" style={{ display: 'flex', gap: '2.5rem', marginTop: '0.6rem' }}>
           <a href="https://www.youtube.com/@nuitvoyager-007" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '1.1rem', fontWeight: 600, color: '#e8d8ff', letterSpacing: '0.06em', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', textShadow: '0 0 12px rgba(167,139,250,0.3)', transition: 'color 0.2s, text-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.color = '#FF6B6B'; e.currentTarget.style.textShadow = '0 0 20px rgba(255,107,107,0.6)' }} onMouseLeave={e => { e.currentTarget.style.color = '#e8d8ff'; e.currentTarget.style.textShadow = '0 0 12px rgba(167,139,250,0.3)' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
             @nuitvoyager-007
@@ -678,6 +695,8 @@ function Footer() {
 }
 
 function FilmModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const phone = usePhone()
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', handleKey)
@@ -685,13 +704,13 @@ function FilmModal({ project, onClose }: { project: Project; onClose: () => void
   }, [onClose])
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,1,14,0.82)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', padding: '2rem', animation: 'filmModalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
-      <div onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'row', width: '100%', maxWidth: '860px', maxHeight: '92vh', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(240,165,0,0.18)', boxShadow: '0 0 80px rgba(240,165,0,0.12), 0 0 160px rgba(240,165,0,0.06)', backgroundColor: 'rgba(8,6,24,0.92)' }}>
-        <div style={{ flex: '0 0 auto', position: 'relative', display: 'flex', alignItems: 'stretch' }}>
-          <img src={project.thumbnail} alt={project.title} style={{ display: 'block', maxWidth: '420px', maxHeight: '92vh', width: 'auto', height: 'auto', objectFit: 'contain' }} />
+    <div className="nv-modal" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,1,14,0.82)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', padding: '2rem', animation: 'filmModalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
+      <div className="nv-panel" onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'row', width: '100%', maxWidth: '860px', maxHeight: '92vh', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(240,165,0,0.18)', boxShadow: '0 0 80px rgba(240,165,0,0.12), 0 0 160px rgba(240,165,0,0.06)', backgroundColor: 'rgba(8,6,24,0.92)' }}>
+        <div className="nv-media" style={{ flex: '0 0 auto', position: 'relative', display: 'flex', alignItems: 'stretch' }}>
+          <img src={pic(project.thumbnail, 'large', phone)} alt={project.title} style={{ display: 'block', maxWidth: '420px', maxHeight: '92vh', width: 'auto', height: 'auto', objectFit: 'contain' }} />
           <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '100%', background: 'linear-gradient(to right, transparent, rgba(8,6,24,0.92))', pointerEvents: 'none' }} />
         </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2.8rem 2.4rem 2.2rem', gap: '1.2rem', overflowY: 'auto' }}>
+        <div className="nv-text" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2.8rem 2.4rem 2.2rem', gap: '1.2rem', overflowY: 'auto' }}>
           <h2 style={{ fontFamily: "'Orbitron', monospace", fontSize: 'clamp(1.2rem, 2.6vw, 1.75rem)', fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '0.04em', lineHeight: 1.2, textShadow: '0 0 28px rgba(240,165,0,0.35)' }}>{project.title}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             {project.year && <span style={{ fontFamily: "'Orbitron', monospace", fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.38em', textTransform: 'uppercase', color: '#F0A500', opacity: 0.85 }}>{project.year}</span>}
@@ -702,14 +721,14 @@ function FilmModal({ project, onClose }: { project: Project; onClose: () => void
           {project.stills && project.stills.length > 0 && (
             <div style={{ marginTop: '0.8rem' }}>
               <p style={{ fontFamily: "'Orbitron', monospace", fontSize: '0.55rem', fontWeight: 700, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'rgba(240,165,0,0.55)', margin: '0 0 0.7rem' }}>Film Stills</p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+              <div className="nv-stills" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
                 {project.stills.map((src, i) => (
-                  <img key={i} src={src} alt={`Still ${i + 1}`} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: '5px', border: '1px solid rgba(240,165,0,0.12)', cursor: 'zoom-in', transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={e => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.04)'; (e.currentTarget as HTMLImageElement).style.borderColor = 'rgba(240,165,0,0.4)' }} onMouseLeave={e => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)'; (e.currentTarget as HTMLImageElement).style.borderColor = 'rgba(240,165,0,0.12)' }} />
+                  <img key={i} src={pic(src, 'thumb', phone)} alt={`Still ${i + 1}`} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: '5px', border: '1px solid rgba(240,165,0,0.12)', cursor: 'zoom-in', transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={e => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.04)'; (e.currentTarget as HTMLImageElement).style.borderColor = 'rgba(240,165,0,0.4)' }} onMouseLeave={e => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)'; (e.currentTarget as HTMLImageElement).style.borderColor = 'rgba(240,165,0,0.12)' }} />
                 ))}
               </div>
             </div>
           )}
-          <div style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
+          <div className="nv-action" style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
             {project.url ? (
               <a href={project.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#F0A500', textDecoration: 'none', border: '1px solid rgba(240,165,0,0.35)', padding: '0.65rem 1.2rem', borderRadius: '6px', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(240,165,0,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(240,165,0,0.25)' }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.boxShadow = 'none' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -720,7 +739,7 @@ function FilmModal({ project, onClose }: { project: Project; onClose: () => void
             )}
           </div>
         </div>
-        <button onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: '2px solid rgba(240,165,0,0.5)', borderRadius: '50%', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: '1rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s, border-color 0.2s, color 0.2s', fontFamily: "'Comfortaa', cursive" }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.12)'; e.currentTarget.style.borderColor = 'rgba(240,165,0,0.9)'; e.currentTarget.style.color = '#fff' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.borderColor = 'rgba(240,165,0,0.5)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)' }} aria-label="Close">✕</button>
+        <button className="nv-close" onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: '2px solid rgba(240,165,0,0.5)', borderRadius: '50%', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: '1rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s, border-color 0.2s, color 0.2s', fontFamily: "'Comfortaa', cursive" }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.12)'; e.currentTarget.style.borderColor = 'rgba(240,165,0,0.9)'; e.currentTarget.style.color = '#fff' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.borderColor = 'rgba(240,165,0,0.5)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)' }} aria-label="Close">✕</button>
       </div>
     </div>
   )
@@ -729,6 +748,21 @@ function FilmModal({ project, onClose }: { project: Project; onClose: () => void
 function ComicReader({ project, onClose }: { project: Project; onClose: () => void }) {
   const pages = project.imagePages ?? []
   const [page, setPage] = useState(0)
+  const phone = usePhone()
+  const swipeFrom = useRef<number | null>(null)
+
+  // Swipe to turn the page. Ignored while zoomed in, so you can pan around.
+  const onTouchStart = (e: React.TouchEvent) => {
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.05
+    swipeFrom.current = e.touches.length === 1 && !zoomed ? e.touches[0].clientX : null
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (swipeFrom.current === null) return
+    const moved = e.changedTouches[0].clientX - swipeFrom.current
+    swipeFrom.current = null
+    if (moved < -45) setPage(p => Math.min(p + 1, pages.length - 1))
+    if (moved > 45) setPage(p => Math.max(p - 1, 0))
+  }
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -748,13 +782,13 @@ function ComicReader({ project, onClose }: { project: Project; onClose: () => vo
   )
 
   return (
-    <div onClick={e => { const x = e.clientX / window.innerWidth; if (x > 0.5) setPage(p => Math.min(p + 1, pages.length - 1)); else setPage(p => Math.max(p - 1, 0)) }} style={{ position: 'fixed', inset: 0, zIndex: 300, background: '#000', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <img key={page} src={pages[page]} alt={`${project.title} page ${page + 1}`} style={{ maxWidth: '100vw', maxHeight: '100vh', objectFit: 'contain', animation: 'filmModalIn 0.18s ease', userSelect: 'none' }} onClick={e => e.stopPropagation()} />
+    <div className="nv-comic" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClick={e => { const x = e.clientX / window.innerWidth; if (x > 0.5) setPage(p => Math.min(p + 1, pages.length - 1)); else setPage(p => Math.max(p - 1, 0)) }} style={{ position: 'fixed', inset: 0, zIndex: 300, background: '#000', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <img key={page} className="nv-comic-page" src={pic(pages[page], 'large', phone)} alt={`${project.title} page ${page + 1}`} style={{ maxWidth: '100vw', maxHeight: '100vh', objectFit: 'contain', animation: 'filmModalIn 0.18s ease', userSelect: 'none' }} onClick={e => e.stopPropagation()} />
       <div onClick={e => { e.stopPropagation(); setPage(p => Math.max(p - 1, 0)) }} style={{ position: 'absolute', left: 0, top: 0, width: '50%', height: '100%' }} />
       <div onClick={e => { e.stopPropagation(); setPage(p => Math.min(p + 1, pages.length - 1)) }} style={{ position: 'absolute', right: 0, top: 0, width: '50%', height: '100%' }} />
       {page > 0 && <div style={{ position: 'absolute', left: 18, top: '50%', transform: 'translateY(-50%)', color: '#FF6B35', fontSize: '2rem', opacity: 0.5, pointerEvents: 'none' }}>‹</div>}
       {page < pages.length - 1 && <div style={{ position: 'absolute', right: 18, top: '50%', transform: 'translateY(-50%)', color: '#FF6B35', fontSize: '2rem', opacity: 0.5, pointerEvents: 'none' }}>›</div>}
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 28px', background: 'linear-gradient(transparent, rgba(0,0,0,0.85))', pointerEvents: 'none' }}>
+      <div className="nv-comic-bar" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 28px', background: 'linear-gradient(transparent, rgba(0,0,0,0.85))', pointerEvents: 'none' }}>
         <span style={{ color: '#FF6B35', fontFamily: "'Orbitron', monospace", fontSize: '0.6rem', letterSpacing: '0.22em', opacity: 0.8 }}>{project.title.toUpperCase()}</span>
         <span style={{ color: '#FF6B35', fontFamily: "'Orbitron', monospace", fontSize: '0.6rem', letterSpacing: '0.18em', opacity: 0.7 }}>{page + 1} / {pages.length}</span>
         <button onClick={e => { e.stopPropagation(); onClose() }} style={{ pointerEvents: 'all', background: 'none', border: '2px solid rgba(255,107,53,0.7)', borderRadius: '100px', color: '#FF6B35', fontFamily: "'Comfortaa', cursive", fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.2em', padding: '10px 30px', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', textTransform: 'uppercase' }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.08)'; e.currentTarget.style.boxShadow = '0 0 18px rgba(255,107,53,0.5)' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = 'none' }}>CLOSE</button>
@@ -801,6 +835,8 @@ function NovelReader({ project, onClose }: { project: Project; onClose: () => vo
 function NovelModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const [readerOpen, setReaderOpen] = useState(false)
 
+  const phone = usePhone()
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !readerOpen) onClose() }
     window.addEventListener('keydown', handleKey)
@@ -810,13 +846,13 @@ function NovelModal({ project, onClose }: { project: Project; onClose: () => voi
   if (readerOpen) return <NovelReader project={project} onClose={() => setReaderOpen(false)} />
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,1,14,0.82)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', padding: '2rem', animation: 'filmModalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
-      <div onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'row', width: '100%', maxWidth: '820px', maxHeight: '90vh', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(252,211,77,0.18)', boxShadow: '0 0 80px rgba(252,211,77,0.1), 0 0 160px rgba(252,211,77,0.05)', backgroundColor: 'rgba(8,6,24,0.94)', position: 'relative' }}>
-        <div style={{ flex: '0 0 auto', position: 'relative', display: 'flex', alignItems: 'stretch' }}>
-          <img src={project.thumbnail} alt={project.title} style={{ display: 'block', maxWidth: '360px', maxHeight: '90vh', width: 'auto', height: 'auto', objectFit: 'contain' }} />
+    <div className="nv-modal" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,1,14,0.82)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', padding: '2rem', animation: 'filmModalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
+      <div className="nv-panel" onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'row', width: '100%', maxWidth: '820px', maxHeight: '90vh', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(252,211,77,0.18)', boxShadow: '0 0 80px rgba(252,211,77,0.1), 0 0 160px rgba(252,211,77,0.05)', backgroundColor: 'rgba(8,6,24,0.94)', position: 'relative' }}>
+        <div className="nv-media" style={{ flex: '0 0 auto', position: 'relative', display: 'flex', alignItems: 'stretch' }}>
+          <img src={pic(project.thumbnail, 'large', phone)} alt={project.title} style={{ display: 'block', maxWidth: '360px', maxHeight: '90vh', width: 'auto', height: 'auto', objectFit: 'contain' }} />
           <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '100%', background: 'linear-gradient(to right, transparent, rgba(8,6,24,0.94))', pointerEvents: 'none' }} />
         </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2.8rem 2.4rem 2.2rem', gap: '1rem', overflowY: 'auto' }}>
+        <div className="nv-text" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2.8rem 2.4rem 2.2rem', gap: '1rem', overflowY: 'auto' }}>
           <h2 style={{ fontFamily: "'Orbitron', monospace", fontSize: 'clamp(1.1rem, 2.4vw, 1.6rem)', fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '0.04em', lineHeight: 1.2, textShadow: '0 0 28px rgba(252,211,77,0.35)' }}>{project.title}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem', flexWrap: 'wrap' }}>
             {project.year && <span style={{ fontFamily: "'Orbitron', monospace", fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.35em', textTransform: 'uppercase', color: '#FCD34D', opacity: 0.85 }}>{project.year}</span>}
@@ -824,14 +860,14 @@ function NovelModal({ project, onClose }: { project: Project; onClose: () => voi
           </div>
           <div style={{ width: '48px', height: '2px', background: 'linear-gradient(to right, #FCD34D, transparent)', borderRadius: '1px' }} />
           <p style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '1rem', fontWeight: 400, color: 'rgba(220,210,255,0.82)', lineHeight: 1.75, margin: 0, flex: 1, whiteSpace: 'pre-line' }}>{project.description ?? 'Synopsis coming soon.'}</p>
-          <div style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
+          <div className="nv-action" style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
             <button onClick={() => project.url ? window.open(project.url, '_blank', 'noopener,noreferrer') : setReaderOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#FCD34D', background: 'none', border: '1px solid rgba(252,211,77,0.35)', padding: '0.65rem 1.4rem', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(252,211,77,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(252,211,77,0.2)' }} onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
               Read
             </button>
           </div>
         </div>
-        <button onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: '2px solid rgba(252,211,77,0.5)', borderRadius: '50%', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: '1rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s, border-color 0.2s, color 0.2s', fontFamily: "'Comfortaa', cursive" }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.12)'; e.currentTarget.style.borderColor = 'rgba(252,211,77,0.9)'; e.currentTarget.style.color = '#fff' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.borderColor = 'rgba(252,211,77,0.5)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)' }}>✕</button>
+        <button className="nv-close" onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: '2px solid rgba(252,211,77,0.5)', borderRadius: '50%', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: '1rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s, border-color 0.2s, color 0.2s', fontFamily: "'Comfortaa', cursive" }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.12)'; e.currentTarget.style.borderColor = 'rgba(252,211,77,0.9)'; e.currentTarget.style.color = '#fff' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.borderColor = 'rgba(252,211,77,0.5)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)' }}>✕</button>
       </div>
     </div>
   )
@@ -850,6 +886,8 @@ export default function App() {
   const [showGhost, setShowGhost] = useState(false)
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const ghostActiveRef = useRef(false)
+  const phone = usePhone()
+  usePageLock(phone !== null && !!(activeGalaxy || lightboxProject || filmModal || novelModal || comicReader || illusLightbox))
 
   useEffect(() => {
     const t1 = setTimeout(() => setSigVisible(true), 1500)
@@ -891,10 +929,10 @@ export default function App() {
 
   return (
     <>
-      <img src={bgImage} alt="" aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
+      <img className="nv-bg" src={pic(bgImage, 'large', phone)} alt="" aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
       <div style={{ position: 'fixed', inset: 0, zIndex: 1, background: 'rgba(3,1,14,0.28)' }} />
       <div style={{ position: 'fixed', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
-        {STARS.map((star) => (
+        {(phone ? STARS.slice(0, 110) : STARS).map((star) => (
           <div key={star.id} style={{ position: 'absolute', left: `${star.x}%`, top: `${star.y}%`, width: `${star.size}px`, height: `${star.size}px`, borderRadius: '50%', backgroundColor: 'white', opacity: star.opacity, animation: `twinkle ${star.duration}s ${star.delay}s infinite ease-in-out` }} />
         ))}
       </div>
@@ -906,29 +944,29 @@ export default function App() {
       )}
 
       <div style={{ position: 'relative', zIndex: 3, overflowX: 'hidden' }}>
-        <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'center', padding: '11vh 2rem 0', position: 'relative' }}>
+        <div className="nv-hero" style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'center', padding: '11vh 2rem 0', position: 'relative' }}>
 
-          <div style={{ height: '200px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div className="nv-signature" style={{ height: '200px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', pointerEvents: 'none' }}>
             {sigVisible && (
               <img src={sig1Anim} alt="" style={{ width: 'min(260px, 44vw)', height: 'auto', display: 'block', mixBlendMode: 'screen', animation: 'sigFadePlay 3s linear forwards' }} />
             )}
           </div>
 
-          <div style={{ height: '5rem' }} />
+          <div className="nv-title-gap" style={{ height: '5rem' }} />
 
-          <h1 style={{ fontFamily: "'Comfortaa', cursive", fontSize: 'clamp(2.4rem,7.5vw,6rem)', fontWeight: 300, letterSpacing: '0.28em', textTransform: 'uppercase', margin: 0, lineHeight: 1.0, background: 'linear-gradient(105deg, rgba(255,255,255,0.75) 0%, #dfc8ff 20%, #fff 42%, #c4a0ff 62%, #fff 80%, rgba(255,255,255,0.75) 100%)', backgroundSize: '250% auto', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', filter: 'drop-shadow(0 0 22px rgba(200,150,255,0.7)) drop-shadow(0 0 55px rgba(139,92,246,0.45))', opacity: 0, animation: 'titlePop 0.5s 1s ease-out both, titleShimmer 4s 1.8s linear infinite' }}>
-            Nuit&nbsp;Voyager
+          <h1 className="nv-title" style={{ fontFamily: "'Comfortaa', cursive", fontSize: 'clamp(2.4rem,7.5vw,6rem)', fontWeight: 300, letterSpacing: '0.28em', textTransform: 'uppercase', margin: 0, lineHeight: 1.0, background: 'linear-gradient(105deg, rgba(255,255,255,0.75) 0%, #dfc8ff 20%, #fff 42%, #c4a0ff 62%, #fff 80%, rgba(255,255,255,0.75) 100%)', backgroundSize: '250% auto', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', filter: 'drop-shadow(0 0 22px rgba(200,150,255,0.7)) drop-shadow(0 0 55px rgba(139,92,246,0.45))', opacity: 0, animation: 'titlePop 0.5s 1s ease-out both, titleShimmer 4s 1.8s linear infinite' }}>
+            {phone ? <>Nuit<br />Voyager</> : <>Nuit&nbsp;Voyager</>}
           </h1>
 
-          <div style={{ width: '140px', height: '1px', background: 'linear-gradient(to right, transparent, rgba(200,150,255,0.5), transparent)', margin: '2.8rem auto', opacity: 0, animation: 'titlePop 0.5s 1s ease-out forwards' }} />
+          <div className="nv-title-line" style={{ width: '140px', height: '1px', background: 'linear-gradient(to right, transparent, rgba(200,150,255,0.5), transparent)', margin: '2.8rem auto', opacity: 0, animation: 'titlePop 0.5s 1s ease-out forwards' }} />
 
           {showWelcome && (
-            <p style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: 'clamp(0.85rem,2.2vw,1.2rem)', color: '#e0c8ff', letterSpacing: '0.5em', textTransform: 'uppercase', margin: 0, fontWeight: 300, ...(welcomeFadeOut ? { opacity: 0, transition: 'opacity 2s ease', animation: 'none' } : { animation: 'welcomeIn 2s ease forwards' }) }}>
+            <p className="nv-welcome" style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: 'clamp(0.85rem,2.2vw,1.2rem)', color: '#e0c8ff', letterSpacing: '0.5em', textTransform: 'uppercase', margin: 0, fontWeight: 300, ...(welcomeFadeOut ? { opacity: 0, transition: 'opacity 2s ease', animation: 'none' } : { animation: 'welcomeIn 2s ease forwards' }) }}>
               Welcome to My Universe
             </p>
           )}
 
-          <div style={{ marginTop: '5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', animation: 'scrollCaret 2s ease-in-out infinite' }}>
+          <div className="nv-caret" style={{ marginTop: '5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', animation: 'scrollCaret 2s ease-in-out infinite' }}>
             <div style={{ width: '1px', height: '44px', background: 'linear-gradient(to bottom, transparent, rgba(167,139,250,0.7))' }} />
             <div style={{ width: '7px', height: '7px', borderRight: '1px solid rgba(167,139,250,0.7)', borderBottom: '1px solid rgba(167,139,250,0.7)', transform: 'rotate(45deg)' }} />
           </div>
@@ -948,13 +986,13 @@ export default function App() {
       {comicReader && <ComicReader project={comicReader} onClose={() => setComicReader(null)} />}
 
       {illusLightbox && (
-        <div onClick={() => setIllusLightbox(null)} style={{ position: 'fixed', inset: 0, zIndex: 250, background: 'rgba(0,0,0,0.92)', backdropFilter: 'blur(16px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.6rem', padding: '2.5rem 2rem' }}>
+        <div className="nv-illus" onClick={() => setIllusLightbox(null)} style={{ position: 'fixed', inset: 0, zIndex: 250, background: 'rgba(0,0,0,0.92)', backdropFilter: 'blur(16px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.6rem', padding: '2.5rem 2rem' }}>
           <div onClick={e => e.stopPropagation()} style={{ textAlign: 'center' }}>
             <p style={{ fontFamily: "'Noto Serif SC', serif", fontSize: '1.5rem', fontWeight: 300, color: 'rgba(255,220,255,0.95)', margin: '0 0 0.35rem', letterSpacing: '0.06em', textShadow: '0 0 20px rgba(255,107,157,0.5)' }}>{illusLightbox.chineseTitle}</p>
             <p style={{ fontFamily: "'Comfortaa', cursive", fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,107,157,0.9)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: '0 0 0.2rem', textShadow: '0 0 12px rgba(255,107,157,0.4)' }}>{illusLightbox.title}</p>
             {illusLightbox.year && <p style={{ fontFamily: "'Comfortaa', cursive", fontSize: '0.6rem', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.25em', margin: 0 }}>{illusLightbox.year}</p>}
           </div>
-          <img src={illusLightbox.thumbnail} alt={illusLightbox.title} onClick={e => e.stopPropagation()} style={{ maxWidth: '82vw', maxHeight: '68vh', objectFit: 'contain', borderRadius: '3px', boxShadow: '0 0 60px rgba(255,107,157,0.2)', animation: 'filmModalIn 0.25s ease' }} />
+          <img src={pic(illusLightbox.thumbnail, 'large', phone)} alt={illusLightbox.title} onClick={e => e.stopPropagation()} style={{ maxWidth: '82vw', maxHeight: '68vh', objectFit: 'contain', borderRadius: '3px', boxShadow: '0 0 60px rgba(255,107,157,0.2)', animation: 'filmModalIn 0.25s ease' }} />
           <button onClick={() => setIllusLightbox(null)} style={{ fontFamily: "'Comfortaa', cursive", fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.18em', color: '#FF6B9D', background: 'none', border: '2px solid #FF6B9D', borderRadius: '100px', padding: '9px 28px', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', textTransform: 'uppercase' }} onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.07)'; e.currentTarget.style.boxShadow = '0 0 18px rgba(255,107,157,0.45)' }} onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = 'none' }}>Close</button>
         </div>
       )}

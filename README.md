@@ -24,7 +24,13 @@ To build locally instead: `npm run build`, then `npm run preview`.
 
 All artwork lives in `src/imports/`. To swap an image, replace the file and keep
 the same filename. To add one, put it in that folder and import it at the top of
-`src/App.tsx`. The browser tab icon and link-preview image are in `public/`.
+`src/App.tsx`. Smaller copies for phones are made automatically on every build.
+The browser tab icon and link-preview image are in `public/`.
+
+## Phones
+
+The phone layout is in `src/phone.tsx` and in the `@media` block at the bottom of
+`src/index.css`. Screens wider than 900px don't use either one.
 
 ## Notes
 
