@@ -4,6 +4,7 @@
 import { memo, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { GalaxyData, Project } from './App'
+import { useTrackProject } from './analytics'
 
 const PHONE_QUERY = '(max-width: 900px), (max-height: 500px) and (pointer: coarse)'
 
@@ -138,6 +139,7 @@ interface PhoneGalaxyProps {
 export const PhoneGalaxy = memo(function PhoneGalaxy({ galaxy, phone, center, active, onOpenAll, onProject }: PhoneGalaxyProps) {
   const [photo, setPhoto] = useState<Project | null>(null)
   usePageLock(photo !== null)
+  useTrackProject('Photography', photo)
 
   const { projects } = galaxy
   const isPhoto = galaxy.id === 'photography'

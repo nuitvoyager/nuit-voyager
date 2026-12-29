@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { PhoneGalaxy, pic, usePageLock, usePhone } from './phone'
+import { trackEvent, trackProject, useTrackProject } from './analytics'
 import bgImage from './imports/___.jpg'
 import loopAnim from './imports/_K__.gif'
 import sig1Anim from './imports/signature_20260810_171103-1.gif'
@@ -444,6 +445,7 @@ function GalaxyCluster({ galaxy, onClick, onFilmClick }: { galaxy: GalaxyData; o
   const [sectionHovered, setSectionHovered] = useState(false)
   const [photoLightbox, setPhotoLightbox] = useState<Project | null>(null)
   const [pausedPlanet, setPausedPlanet] = useState<string | null>(null)
+  useTrackProject('Photography', photoLightbox)
   const isFilm = galaxy.id === 'film'
   const isNovel = galaxy.id === 'novel'
   const isPhoto = galaxy.id === 'photography'
@@ -730,7 +732,7 @@ function FilmModal({ project, onClose }: { project: Project; onClose: () => void
           )}
           <div className="nv-action" style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
             {project.url ? (
-              <a href={project.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#F0A500', textDecoration: 'none', border: '1px solid rgba(240,165,0,0.35)', padding: '0.65rem 1.2rem', borderRadius: '6px', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(240,165,0,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(240,165,0,0.25)' }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.boxShadow = 'none' }}>
+              <a href={project.url} onClick={() => trackEvent('watch_film', project)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#F0A500', textDecoration: 'none', border: '1px solid rgba(240,165,0,0.35)', padding: '0.65rem 1.2rem', borderRadius: '6px', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(240,165,0,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(240,165,0,0.25)' }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.boxShadow = 'none' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                 Watch Film
               </a>
@@ -861,7 +863,7 @@ function NovelModal({ project, onClose }: { project: Project; onClose: () => voi
           <div style={{ width: '48px', height: '2px', background: 'linear-gradient(to right, #FCD34D, transparent)', borderRadius: '1px' }} />
           <p style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '1rem', fontWeight: 400, color: 'rgba(220,210,255,0.82)', lineHeight: 1.75, margin: 0, flex: 1, whiteSpace: 'pre-line' }}>{project.description ?? 'Synopsis coming soon.'}</p>
           <div className="nv-action" style={{ marginTop: 'auto', paddingTop: '1.2rem' }}>
-            <button onClick={() => project.url ? window.open(project.url, '_blank', 'noopener,noreferrer') : setReaderOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#FCD34D', background: 'none', border: '1px solid rgba(252,211,77,0.35)', padding: '0.65rem 1.4rem', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(252,211,77,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(252,211,77,0.2)' }} onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
+            <button onClick={() => { trackEvent('read_novel', project); if (project.url) window.open(project.url, '_blank', 'noopener,noreferrer'); else setReaderOpen(true) }} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontFamily: "'Orbitron', monospace", fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#FCD34D', background: 'none', border: '1px solid rgba(252,211,77,0.35)', padding: '0.65rem 1.4rem', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(252,211,77,0.1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(252,211,77,0.2)' }} onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
               Read
             </button>
@@ -922,9 +924,19 @@ export default function App() {
     }
   }, [])
 
+  useTrackProject('Film', filmModal)
+  useTrackProject('Novel', novelModal)
+  useTrackProject('Comics', comicReader)
+  useTrackProject('Illustration', illusLightbox)
+  useTrackProject(activeGalaxy?.discipline ?? 'Project', lightboxProject)
+
   const handleProjectClick = (project: Project) => {
     if (project.type === 'image') setLightboxProject(project)
-    else window.open(project.url, '_blank', 'noopener,noreferrer')
+    else {
+      trackProject(activeGalaxy?.discipline ?? 'Project', project)
+      trackEvent('watch_film', project)
+      window.open(project.url, '_blank', 'noopener,noreferrer')
+    }
   }
 
   return (
